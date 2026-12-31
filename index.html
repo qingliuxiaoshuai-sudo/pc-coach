@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<title>盆底小教练 · 女性 PC肌训练</title>
+<link rel="stylesheet" href="styles.css">
+<script src="coach.js"></script>
+<script src="sfx.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══════════ 首页 ══════════ -->
+  <section id="screen-home" class="screen active">
+    <header class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-inner">
+        <div class="hero-text">
+          <div class="badge">每日 8 分钟 · 盆底肌训练</div>
+          <h1>盆底小教练</h1>
+          <p class="sub">跟着节奏收缩、保持、放松。<br>声音引导 + 数据追踪，越练越轻松。</p>
+          <div class="hero-actions">
+            <button class="btn primary lg" id="btnQuickStart">▶ 开始今日训练</button>
+            <button class="btn ghost" id="btnFreeMode">自由练习</button>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+        <div class="hero-coach">
+          <div class="hero-ring">
+            <svg viewBox="0 0 200 200" class="donut">
+              <circle class="donut-bg" cx="100" cy="100" r="84"/>
+              <circle class="donut-fg" id="donutFg" cx="100" cy="100" r="84"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-num" id="todayDone">0</div>
+              <div class="donut-label">今日次数</div>
+            </div>
+          </div>
+          <div class="hero-bubble" id="heroBubble">今天也一起加油吧！</div>
+        </div>
+      </div>
+    </header>
+
+    <h2 class="sec-title">训练模式</h2>
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="guided">
+        <span class="mc-ico">🧘</span>
+        <span class="mc-name">引导训练</span>
+        <span class="mc-desc">语音口令 + 环形计时，跟着教练收缩保持</span>
+        <span class="mc-tag">新手首选</span>
+      </button>
+      <button class="mode-card" data-mode="rhythm">
+        <span class="mc-ico">🎮</span>
+        <span class="mc-name">节奏挑战</span>
+        <span class="mc-desc">音符落下的瞬间按键，连击越多分越高</span>
+        <span class="mc-tag">游戏化</span>
+      </button>
+      <button class="mode-card" data-mode="free">
+        <span class="mc-ico">✋</span>
+        <span class="mc-name">自由练习</span>
+        <span class="mc-desc">自己控制力度与时长，记录你的最长保持</span>
+        <span class="mc-tag">计时器</span>
+      </button>
+      <button class="mode-card" data-mode="breathe">
+        <span class="mc-ico">🌊</span>
+        <span class="mc-name">呼吸冥想</span>
+        <span class="mc-desc">4-4-4-4 箱式呼吸，放松盆底与全身</span>
+        <span class="mc-tag">放松</span>
+      </button>
+    </div>
+
+    <h2 class="sec-title">闯关课程 <span class="sec-sub">通关解锁更高强度</span></h2>
+    <div class="level-list" id="levelList"></div>
+
+    <h2 class="sec-title">开始前须知</h2>
+    <div class="info-card">
+      <div class="info-item"><b>正确做法</b>像憋住气憋尿一样，向上向内轻柔收缩，臀部与大腿放松，别憋气。</div>
+      <div class="info-item"><b>节奏建议</b>收紧 3–10 秒 → 完全放松 6–10 秒，放松时间不少于收缩时间。</div>
+      <div class="info-item warn"><b>注意</b>孕期、产后 42 天内、痔疮急性期、前列腺术后或医生嘱咐限制盆底训练者，请先咨询专业人士。</div>
+    </div>
+  </section>
+
+  <!-- ══════════ 关卡 ══════════ -->
+  <section id="screen-levels" class="screen">
+    <h1 class="page-title">闯关课程</h1>
+    <p class="page-sub">每一关都有明确的节奏目标，拿到 3 星解锁下一关。</p>
+    <div class="level-list big" id="levelListBig"></div>
+  </section>
+
+  <!-- ══════════ 统计 ══════════ -->
+  <section id="screen-stats" class="screen">
+    <h1 class="page-title">我的数据</h1>
+    <p class="page-sub">坚持比强度更重要，看看你的变化。</p>
+    <div class="stat-grid" id="statGrid"></div>
+    <h2 class="sec-title">近 7 天训练</h2>
+    <div class="chart-card"><canvas id="weekChart" height="180"></canvas></div>
+    <h2 class="sec-title">打卡日历 <span class="sec-sub">近 5 周</span></h2>
+    <div class="chart-card">
+      <div class="heatmap" id="heatmap"></div>
+      <div class="hm-legend"><span>少</span><i data-lv="0"></i><i data-lv="1"></i><i data-lv="2"></i><i data-lv="3"></i><i data-lv="4"></i><span>多</span></div>
+    </div>
+    <h2 class="sec-title">成就徽章</h2>
+    <div class="ach-grid" id="achGrid"></div>
+  </section>
+
+  <!-- ══════════ 设置 ══════════ -->
+  <section id="screen-settings" class="screen">
+    <h1 class="page-title">设置</h1>
+    <div class="set-group">
+      <h3>声音</h3>
+      <label class="row"><span>语音教练口令</span><input type="checkbox" id="setVoice" class="sw"></label>
+      <label class="row"><span>音效</span><input type="checkbox" id="setSfx" class="sw"></label>
+      <label class="row"><span>背景音乐</span><input type="checkbox" id="setMusic" class="sw"></label>
+      <label class="row"><span>环境音</span>
+        <select id="setAmbient">
+          <option value="none">关闭</option>
+          <option value="rain">雨声</option>
+          <option value="ocean">海浪</option>
+          <option value="white">白噪音</option>
+        </select>
+      </label>
+      <label class="row"><span>语音</span><select id="setVoiceName"></select></label>
+      <label class="row"><span>语速</span><input type="range" id="setRate" min="0.7" max="1.5" step="0.05"></label>
+      <label class="row"><span>倒计时 3 秒提示</span><input type="checkbox" id="setCue3" class="sw"></label>
+    </div>
+    <div class="set-group">
+      <h3>辅助</h3>
+      <label class="row"><span>震动反馈</span><input type="checkbox" id="setHaptic" class="sw"></label>
+      <label class="row"><span>盆底肌高亮显示</span><input type="checkbox" id="setHighlight" class="sw"></label>
+      <label class="row"><span>阶段全屏配色</span><input type="checkbox" id="setTheme" class="sw"></label>
+      <label class="row"><span>音画同步倒计时</span><input type="checkbox" id="setSync" class="sw"></label>
+    </div>
+    <div class="set-group">
+      <h3>数据</h3>
+      <div class="row btns">
+        <button class="btn ghost sm" id="btnExport">导出数据</button>
+        <button class="btn ghost sm danger" id="btnReset">清空所有数据</button>
+      </div>
+    </div>
+    <p class="disclaimer">本工具为日常保健辅助，不能替代医疗诊断与治疗。如有疼痛、麻木、排尿异常等症状，请及时就医。</p>
+  </section>
+
+  <!-- ══════════ 训练页 ══════════ -->
+  <section id="screen-train" class="screen train">
+    <div class="train-top">
+      <button class="btn ghost sm" id="btnQuit">← 结束</button>
+      <div class="train-title">
+        <span id="trainModeName">引导训练</span>
+        <small id="trainSubName"></small>
+      </div>
+      <div class="train-xp">⭐ <span id="trainXp">0</span></div>
+    </div>
+    <div class="pbar"><i id="trainPBar"></i></div>
+
+    <!-- 引导 / 自由 / 呼吸 -->
+    <div class="block" id="blockMain">
+      <div class="stage">
+        <div class="stage-coach">
+          <div id="coachHost"></div>
+          <div class="coach-name">小盆 <span id="coachState">standby</span></div>
+        </div>
+        <div class="stage-center">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 200 200" class="ring">
+              <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+              <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88"></circle>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-phase" id="phaseLabel">准备</div>
+              <div class="ring-sec" id="phaseSec">3.0</div>
+              <div class="ring-unit" id="phaseUnit">秒</div>
+            </div>
+          </div>
+          <div class="cue" id="cueText">深呼吸，准备开始</div>
+          <div class="mini-stats">
+            <div><b id="msRep">0</b><span>本次次数</span></div>
+            <div><b id="msHold">0.0s</b><span>累计收缩</span></div>
+            <div><b id="msAcc">—</b><span>节拍准确度</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pad-wrap">
+        <button class="pad" id="btnPad"><span id="padLabel">按住 · 收紧</span></button>
+        <div class="pad-tip" id="padTip">按住不放即视为收紧，松手即放松</div>
+      </div>
+    </div>
+
+    <!-- 节奏挑战 -->
+    <div class="block hidden" id="blockRhythm">
+      <div class="rhud">
+        <div class="rhud-item"><b id="rScore">0</b><span>分数</span></div>
+        <div class="rhud-item"><b id="rCombo">0</b><span>连击</span></div>
+        <div class="rhud-item"><b id="rAcc">100%</b><span>准确度</span></div>
+        <div class="rhud-item"><b id="rStar">★</b><span>难度</span></div>
+      </div>
+      <canvas id="rhythmCanvas"></canvas>
+      <div class="rhint" id="rhint">跟着节拍器，音符落到圆环时按 <b>D</b> / <b>F</b>　|　也可直接点音符</div>
+    </div>
+  </section>
+
+  <!-- ══════════ 结算 ══════════ -->
+  <section id="screen-done" class="screen">
+    <div class="done-card">
+      <div class="done-emoji" id="doneEmoji">🎉</div>
+      <h1 id="doneTitle">训练完成！</h1>
+      <div class="stars" id="doneStars">★★★</div>
+      <p class="done-sub" id="doneSub"></p>
+      <div class="done-grid" id="doneGrid"></div>
+      <div class="done-tip" id="doneTip"></div>
+      <div class="done-actions">
+        <button class="btn ghost" id="btnDoneHome">返回首页</button>
+        <button class="btn primary" id="btnDoneAgain">再来一组</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" data-nav="home"><span>🏠</span>训练</button>
+  <button class="nav-btn" data-nav="levels"><span>🗺</span>关卡</button>
+  <button class="nav-btn" data-nav="stats"><span>📊</span>数据</button>
+  <button class="nav-btn" data-nav="settings"><span>⚙️</span>设置</button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
